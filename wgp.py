@@ -3,7 +3,13 @@ import os, sys
 from installation.restart import request_restart, supervise
 _restart_launch = supervise() if __name__ == "__main__" else False
 # A pipe or a file defaults to the ANSI code page with strict errors: any other character in a print would raise
-for _stream in (sys.stdout, sys.stderr): _stream.reconfigure(encoding="utf-8", errors="replace")
+for _stream in (sys.stdout, sys.stderr):
+    _reconfigure = getattr(_stream, "reconfigure", None)
+    if callable(_reconfigure):
+        try:
+            _reconfigure(encoding="utf-8", errors="replace")
+        except (OSError, ValueError, TypeError):
+            pass
 from tqdm import tqdm
 
 WanGP_version = "20.30"
